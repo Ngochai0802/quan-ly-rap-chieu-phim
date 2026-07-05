@@ -1,0 +1,227 @@
+ BẢN ĐẶC TẢ TOÀN DIỆN HỆ THỐNG CHUỖI RẠP PHIM (CINEMA CHAIN ENTERPRISE SPEC)
+
+ PHẦN 1: ĐẶC TẢ CHI TIẾT GIAO DIỆN & LUỒNG TÍNH NĂNG (UI/UX & FUNCTIONAL FLOW)
+
+I. PHÂN HỆ KHÁCH HÀNG (CUSTOMER PORTAL)
+
+1. Màn hình Trang Chủ (Homepage)
+Thanh Header (Điều hướng tổng):
+- Logo hệ thống + Menu xổ xuống: [Chọn Rạp] (Lọc cụm rạp theo Tỉnh/Thành phố), [Lịch Chiếu] (Xem nhanh lịch theo ngày).
+- Các tab điều hướng nhanh: [Khuyến Mãi], [Giới Thiệu].
+- Thanh công cụ: Ô nhập [Tìm kiếm phim hoặc rạp].
+- Trạng thái chưa Đăng Nhập: Nút [Đăng Nhập / Đăng Ký] ở góc phải.
+- Trạng thái đã Đăng Nhập: Hiển thị Avatar + Tên khách hàng. Khi hover vào sẽ hiện menu phụ: [Thông Tin Cá Nhân], [Lịch Sử Đặt Vé], [Đăng Xuất].
+
+Khu vực Banner Slider:
+- Hiển thị các poster/banner khổ lớn của các bộ phim bom tấn hoặc chiến dịch marketing đang chạy. Có 2 nút mũi tên trái/phải để chuyển đổi thủ công và tự động chuyển sau mỗi 5 giây.
+
+Thanh Đặt Vé Nhanh : Nằm ngay dưới Slider Banner để khách không cần vào trang chi tiết phim vẫn mua được vé. Gồm 4 ô chọn điều kiện (Dropdown) theo thứ tự kích hoạt liên kết (Cascading):
+Chọn Phim -> Chọn Rạp -> Chọn Ngày -> Chọn Suất Chiếu -> Nút [Mua Vé Ngay]
+- Logic Ràng Buộc: Khi người dùng chọn Phim, các ô Dropdown phía sau tự động gọi API lọc lại dữ liệu tương ứng (Ví dụ: Phim đó không chiếu ở Rạp B thì Rạp B bị ẩn đi), tuyệt đối không để khách chọn một combo ảo không tồn tại.
+
+Khu vực Nội Dung Chính (Main Body):
+- Tab Phim: Chia làm 2 Tab rõ rệt: [Phim Đang Chiếu] và [Phim Sắp Chiếu]. Mỗi bộ phim hiển thị dưới dạng một thẻ (Card) gồm: Poster, Tên phim, Thể loại, Nhãn giới hạn độ tuổi (P, C13, C16, C18), và nút [Đặt Vé].
+- AI Personalized Hub (Module gợi ý phim thông minh riêng): Một danh sách phim được hiển thị riêng với tiêu đề "Gợi ý dành riêng cho bạn".
+- Mục Khuyến Mãi: Danh sách các banner nhỏ về chương trình giảm giá, đồng giá vé, hoặc ưu đãi bắp nước hiện có.
+- Trợ lý ảo AI Chatbot riêng: Một nút bong bóng chat tròn luôn nổi ở góc dưới bên phải màn hình. Khi bấm vào sẽ mở ra cửa sổ chat với trợ lý ảo nội bộ để tìm phim, lịch chiếu, và kiểm tra ghế trống   hoặc tiên hanh xử lý đặt vé...bằng ngôn ngữ tự nhiên.
+
+Thanh Footer (Chân trang): Hiển thị thông tin tổng công ty, chứng nhận Bộ Công Thương, hotline, chính sách bảo mật, điều khoản sử dụng và liên kết mạng xã hội.
+
+2. Màn hình Thông Tin Cá Nhân (User Profile & History)
+Giao diện chia làm 2 phần (Cột bên trái là menu quản lý tài khoản, cột bên phải là nội dung chi tiết tương ứng):
+- Thay Đổi Thông Tin Cá Nhân: Cho phép xem và sửa: Họ tên, Số điện thoại, Email, Ngày sinh, Địa chỉ. Có nút [Đổi Mật Khẩu] (Yêu cầu nhập Mật khẩu cũ, Mật khẩu mới, Xác nhận mật khẩu mới).
+- Hạng Thành Viên & Điểm Tích Lũy: Hiển thị thẻ thành viên điện tử, Hạng thẻ hiện tại (Classic, VIP, VVIP), Tổng số điểm đang có và thanh tiến trình (Progress Bar) hiển thị số chi tiêu cần thiết để thăng hạng tiếp theo.
+- Lịch Sử Đặt Vé (Lịch sử mua hàng): Hiển thị danh sách các đơn hàng xếp theo thời gian từ mới nhất đến cũ nhất. Mỗi đơn hàng hiển thị: Mã đơn hàng, Tên phim, Suất chiếu, Rạp, Số lượng vé, Tên ghế, Tổng tiền, và Trạng thái (Đang xử lý, Đã thanh toán, Đã hủy).
+- Khi click vào một đơn hàng đã thanh toán thành công, hệ thống hiển thị một Mã QR Code lớn phục vụ cho việc check-in tại quầy cùng tùy chọn [Tải Hóa Đơn PDF].
+
+3. TRANG CHI TIẾT PHIM & LỌC SUẤT CHIẾU (MOVIE DETAIL & SHOWTIME SELECTION)
+Giao diện nửa trên (Thông tin phim):
+- Hiển thị Poster phim (bên trái), Trailer video (bên phải).
+- Thông tin chữ: Tên phim, Thể loại, Đạo diễn, Diễn viên, Thời lượng (phút), Ngày khởi chiếu, và Nhãn giới hạn độ tuổi (C13, C16, C18) được tô màu nổi bật.
+- Đoạn văn ngắn mô tả chi tiết nội dung phim.
+
+Giao diện nửa dưới (Bộ lọc lịch chiếu thông minh):
+- Thanh chọn Tỉnh/Thành phố (Dropdown): Mặc định tự động chọn theo vị trí người dùng.
+- Thanh chọn Ngày: Khách click chọn ngày muốn xem.
+- Danh sách Cụm rạp & Suất chiếu: Dựa vào Thành phố và Ngày đã chọn, hệ thống render ra danh sách các cụm rạp đang có suất chiếu (Ví dụ: CGV Hùng Vương Plaza, CGV GigaMall). Dưới tên mỗi cụm rạp là các Khối thời gian (Button) hiển thị giờ chiếu (Ví dụ: 18:30, 20:45, 23:15). Mỗi nút giờ chiếu sẽ có thêm chú thích định dạng (Ví dụ: 2D Phụ đề, IMAX Tiếng Việt).
+- Hành động chuyển giao: Khách click vào nút giờ chiếu 20:45 của rạp CGV GigaMall -> Hệ thống lấy mã ShowtimeId của suất đó và chuyển hướng sang Bước 2.
+
+BƯỚC 2: CHỌN LOẠI VÉ VÀ SƠ ĐỒ GHẾ REAL-TIME (TICKET TYPE & SEAT SELECTION)
+Giao diện bước này sẽ được chia làm 2 phân vùng rõ rệt:
+
+Phân vùng 1: Chọn số lượng loại vé (Ticket Type Selector)
+- Hiển thị một bảng danh sách các loại vé có kèm giá tiền tương ứng:
+  + Người Lớn — 90.000đ | Bộ nút: [-] [ 0 ] [+]
+  + Trẻ Em (Dưới 12 tuổi) — 70.000đ | Bộ nút: [-] [ 0 ] [+]
+  + Học Sinh - Sinh Viên / Người Cao Tuổi — 75.000đ | Bộ nút: [-] [ 0 ] [+]
+- Tương tác & Logic Khóa (Validation): Khách chọn số lượng vé. Tổng số lượng vé đăng ký làm hạn mức (Quota) cho việc chọn ghế ở phía dưới.
+
+Phân vùng 2: Chọn vị trí ghế trên Sơ đồ ma trận Real-time
+- Hiển thị hình ảnh đồ họa vùng cong "Màn Hình Rạp" và ma trận các ô vuông ghế: Thường (Trắng), VIP (Tím), Ghế đôi (Hồng).
+- Logic Tương tác Ràng buộc (Crucial Logic):
+  + Nếu khách đã chọn đủ quota (ví dụ 3 ghế) mà vẫn click tiếp vào ghế thứ 4 -> Hệ thống chặn và hiển thị Toast Message.
+  + Lưu ý về Quy tắc Phụ thu: Tổng giá vé = Giá loại vé cứng + Phụ phí loại ghế (Ví dụ: Ghế VIP +10.000đ).
+  + Chặn phi logic (Business Rule): Nếu khách chọn loại vé Trẻ em / HSSV, hệ thống lập tức chặn không cho phép gán vào ghế đôi Sweetbox (Vốn chỉ dành cho đối tượng cặp đôi/người lớn).
+- Tương tác Real-time (WebSocket): Ghế đã bán -> Màu xám mờ. Ghế có user khác đang bấm chọn -> Đổi sang màu cam và khóa click ngay lập tức.
+- Hành động chuyển giao: Khách chọn đúng vị trí ghế -> Bấm nút [Tiếp Tục Chọn Bắp Nước] để qua Bước 3.
+
+ BƯỚC 3: MÀN HÌNH CHỌN COMBO BẮP NƯỚC (CONCESSIONS SELECTION)
+- Giao diện: Hiển thị danh sách các món ăn kèm dưới dạng lưới (Grid Card). Mỗi món gồm: Hình ảnh thực tế, Tên combo, Mô tả chi tiết và Giá tiền.
+- Tương tác: Mỗi card có bộ nút số lượng: [-] [ 0 ] [+]. Tự động tính tổng tiền.
+- Hành động chuyển giao: Bấm nút [Tiếp Tục Thanh Toán] -> Chuyển sang Bước 4.
+
+ BƯỚC 4: MÀN HÌNH TỔNG QUAN HÓA ĐƠN & ĐẾM NGƯỢC GIỮ GHẾ (CHECKOUT & TIMEOUT)
+- Cột bên trái: Các phương thức thanh toán (VNPAY, Ví MoMo). Có ô nhập mã giảm giá/Voucher.
+- Cột bên phải: Hiển thị đồng hồ đếm ngược lớn (10:00). Backend khóa ghế trên Redis. Liệt kê lại chi tiết vé và tổng tiền.
+- Tương tác Voucher: Nhập mã -> Trừ tiền trực tiếp.
+- Hành động chuyển giao: Bấm [Xác Nhận Thanh Toán] -> Gọi API chuyển hướng sang trang thanh toán VNPAY/MoMo.
+
+ BƯỚC 5: TRANG KẾT QUẢ & CẤP VÉ ĐIỆN TỬ (ORDER CONFIRMATION & E-TICKET)
+- Giao diện: Thông báo "Đặt Vé Thành Công!".
+- Hiển thị Mã QR Code độc nhất đại diện cho vé. Khách có thể chụp lại hoặc dùng điện thoại quét tại quầy.
+- Gửi Email hóa đơn PDF tự động.
+
+
+
+II. PHÂN HỆ QUẢN TRỊ VÀ VẬN HÀNH (ADMIN & STAFF PORTAL)
+Hệ thống quản trị chia làm 3 cấp độ tài khoản với không gian làm việc tách biệt hoàn toàn để bảo mật dữ liệu.
+
+1. KHÔNG GIAN NHÂN VIÊN RẠP TẠI QUẦY (STAFF WORKSPACE)
+Giao diện tối giản, nút bấm lớn, tối ưu cho thao tác nhanh bằng màn hình cảm ứng POS hoặc phím tắt.
+
+Màn hình 1: Quản lý Ca Làm Việc (Shift Management)
+- Mở ca (Clock-in): Nhân viên đăng nhập vào hệ thống quầy, khai báo số tiền lẻ ban đầu trong két (Opening Float) dùng để thối tiền cho khách.
+- Đóng ca (Clock-out) & Bảo mật két tiền: Kết thúc ca làm việc, hệ thống tự động chốt tổng doanh thu. Nhân viên đếm lại tiền mặt thực tế trong két và nhập vào hệ thống.
+  + Xử lý Lệch âm (Incident Log): Nếu báo cáo Lệch âm (thiếu hụt tiền mặt so với hệ thống tính), Backend phải tự động kích hoạt tạo Incident Log gửi thẳng cảnh báo về tài khoản Super Admin và Kế toán tổng để kiểm tra, ngăn chặn gian lận tại rạp.
+
+Màn hình 2: Quầy vé POS (Point of Sale) — Bán vé & Bắp nước trực tiếp
+- Kịch bản hoạt động: Khách vãng lai đến quầy mua vé trực tiếp.
+- Giao diện & Thao tác:
+  + Chọn phim & suất chiếu: Liệt kê nhanh các suất chiếu sắp diễn ra trong 2-3 tiếng tới để thao tác nhanh nhất.
+  + Sơ đồ ghế Real-time: Khách chỉ đâu, nhân viên chạm màn hình chọn ghế đó. Ghế đã bán hoặc đang giữ hiển thị màu khác ngay lập tức, đồng bộ với App khách hàng.
+  + Bắp nước & Combo: Bấm (+) (-) để thêm bắp nước vào đơn hàng.
+  + Định danh khách hàng: Quét mã vạch thẻ thành viên hoặc nhập SĐT để tích điểm / áp dụng hạng thẻ (Ví dụ: Thẻ VIP tự động giảm giá vé).
+  + Thanh toán & In vé: Hỗ trợ tách bill (Split payment) nếu khách muốn trả một nửa tiền mặt, một nửa quẹt thẻ. Bấm [Hoàn tất], hệ thống kích hoạt máy in nhiệt xuất vé cứng có mã QR.
+- Xử lý Ngoại lệ tại quầy:
+  + Nút [In lại vé] (Reprint): Dành cho trường hợp rách vé hoặc kẹt giấy in. Bắt buộc ghi log hệ thống. Đồng thời vô hiệu hóa (Deactivate) mã QR cũ và sinh mã QR mới để in ra, gửi thông báo cho khách hàng nhằm chống gian lận nhân viên tuồn vé cũ ra ngoài bán lấy tiền túi.
+  + Nút [Đổi vé/Hủy vé]: Yêu cầu nhập mã PIN của Quản lý ca (Manager Override) mới được phép thực hiện để chống nhân viên gian lận tự ý hủy vé lấy tiền túi.
+
+Màn hình 3: Cửa ngõ Soát vé (Check-In Portal)
+- Kịch bản hoạt động: Khách cầm vé (online hoặc vé cứng) đi vào phòng chiếu.
+- Giao diện: Màn hình điện thoại/Tablet bật Camera hoặc súng quét mã vạch.
+- Xử lý Logic Real-time:
+  + Hợp lệ (Màn hình Xanh lá): "VÉ HỢP LỆ. Phòng 3 - Ghế H8, H9". Đổi trạng thái vé thành Đã Sử Dụng.
+  + Sai rạp/Sai ngày/Sai giờ (Màn hình Vàng): "VÉ KHÔNG HỢP LỆ. Vui lòng kiểm tra lại rạp/ngày chiếu".
+  + Đã sử dụng (Màn hình Đỏ): "CẢNH BÁO: Vé đã được check-in lúc 19:30". Ngăn chặn tình trạng 1 mã QR chụp màn hình chia sẻ cho nhiều người.
+
+---
+
+2. KHÔNG GIAN QUẢN LÝ CỤM RẠP (CINEMA MANAGER WORKSPACE)
+Chỉ có quyền can thiệp vào dữ liệu và nhân sự trong phạm vi 1 rạp cụ thể mà quản lý đó được phân công (Ví dụ: Quản lý rạp CGV GigaMall).
+
+Màn hình 1: Quản lý Nhân sự & Phân ca tại rạp
+- Phân ca làm việc: Giao diện lịch biểu (Timesheet) hàng tuần. Quản lý xếp nhân sự vào các ca làm việc (Sáng/Chiều/Tối) cho các vị trí: Bán vé POS, Soát vé, Pha chế bắp nước.
+- Duyệt đối soát chốt ca: Xem báo cáo chốt ca cuối ngày của từng nhân viên quầy, xem xét lý do đối với các khoản tiền bị thiếu hụt (nếu có).
+
+Màn hình 2: Thiết lập phòng chiếu & Quản lý cơ sở vật chất
+- Bộ công cụ vẽ sơ đồ ghế (Seat Map Builder): Cung cấp bảng lưới ô vuông. Quản lý có thể khai báo và thiết kế đường đi, loại ghế (Thường, VIP, Sweetbox đôi). Lưu lại thành khuôn mẫu (Template) cho từng phòng.
+- Quản lý sự cố kỹ thuật (Maintenance Incident):
+  + Khóa ghế hỏng: Khi ghế bị rách/hỏng mâm, quản lý chọn ghế đó trên sơ đồ và bấm [Khóa/Bảo Trì]. Hệ thống tự động block ghế này không cho bán vé.
+  + Xử lý xung đột (Collision Alert): Backend lập tức quét tất cả các suất chiếu tương lai của phòng đó. Nếu ghế hỏng đó đã lỡ có khách mua online từ trước, hệ thống sẽ tự động bắn cảnh báo khẩn cho Quản lý rạp để nhân viên liên hệ điều chuyển khách sang ghế khác trước giờ chiếu.
+  + Đóng phòng chiếu: Nếu phòng bị hỏng máy lạnh/máy chiếu, quản lý tạm ngưng toàn bộ lịch chiếu của phòng đó.
+
+Màn hình 3: Xếp lịch chiếu động (Dynamic Scheduler) & Hủy suất chiếu
+- Giao diện Timeline kéo thả (Drag & Drop): Cột dọc là Phòng chiếu, Hàng ngang là trục thời gian. Kéo một bộ phim thả vào phòng chiếu theo các khung giờ.
+- Logic khóa thông minh (Validation ngầm): Tự động tính toán (Thời lượng phim + 20 phút dọn vệ sinh). Báo đỏ và chặn lưu nếu xếp đè giờ lên suất chiếu khác.
+- Tính năng Hủy suất chiếu khẩn cấp (Concurrency & Refund Handling): Khi quản lý ấn hủy do lỗi kỹ thuật hoặc quá ít khách, hệ thống ngay lập tức ngắt cổng thanh toán và khóa chặn WebSocket chọn ghế. Đồng thời tự động đổi trạng thái các hóa đơn Paid thành Refunding, đẩy lệnh vào hàng đợi để tự động hoàn tiền qua API của VNPAY/MoMo thay vì trả tiền mặt, và thông báo cho khách hàng.
+
+Màn hình 4: Kiểm kho & Đối soát bắp nước tại rạp
+- Báo cáo Tồn Kho Real-time: Khi nhân viên POS bán 1 combo bắp nước, số lượng tồn kho tự động trừ đi tương ứng.
+- Nhập/Xuất kho: Quản lý rạp xác nhận số lượng nguyên liệu nhập kho khi có đợt hàng mới chuyển từ kho Tổng về để làm dữ liệu đối soát chống thất thoát.
+
+---
+
+3. KHÔNG GIAN QUẢN TRỊ TỐI CAO (SUPER ADMIN / TỔNG CÔNG TY)
+Nơi điều hành toàn bộ chuỗi rạp trên toàn quốc, quyết định chiến lược và chính sách.
+
+Màn hình 1: Quản trị Hệ thống & Phân Quyền (RBAC - Role Based Access Control)
+- Tạo tài khoản và phân quyền động: Cấu hình Role (Super Admin, Manager, Staff) và gán phạm vi (Manager A chỉ được quản lý Rạp A).
+
+Màn hình 2: Quản lý Master Data (Phim & Rạp)
+- Danh mục Rạp chiếu: Thêm mới thông tin Cụm Rạp (Địa chỉ, cấu hình phòng chiếu).
+- Danh mục Phim & Bản quyền: Thêm phim mới (Poster, Trailer, Thời lượng, Nhãn độ tuổi P/C13/C18). Điều phối cấp phép cho những rạp nào được chiếu phim này, trong khoảng thời gian từ ngày nào đến ngày nào.
+
+Màn hình 3: Cỗ máy Cấu hình Giá Vé Động (Dynamic Pricing Engine)
+- Admin thiết lập Ma trận Giá Vé linh hoạt và tự động:
+  + Giá Cơ Sở: Theo từng Cụm rạp (Rạp trung tâm cao hơn rạp ở tỉnh).
+  + Phụ thu Khung Giờ (Time-based): Buổi tối đắt hơn ban ngày.
+  + Phụ thu Loại Ngày: Lễ tết giá cao hơn, Ngày "Happy Tuesday" giá đồng mức rẻ.
+  + Phụ thu Loại Ghế/Phòng: Ghế VIP cao hơn ghế thường, Phòng IMAX cao hơn phòng 2D tiêu chuẩn.
+  + Thuật toán Tỷ lệ lấp đầy (Real-time Occupancy Demand Pricing): Tự động tăng 15% giá vé cho các ghế còn lại nếu suất chiếu đạt tỷ lệ lấp đầy 70% trong thời gian ngắn (nhằm tối ưu hóa lợi nhuận khi nhu cầu mua vé đột biến).
+- Cơ chế cập nhật đồng thời (Real-time WebSocket): Khi suất chiếu chạm ngưỡng 70% và giá vé tự động thay đổi, toàn bộ các máy Client đang mở màn hình chọn ghế phải nhận được một Event WebSocket cập nhật lại bảng giá hiển thị lập tức. Tránh tình trạng khách thấy giá cũ nhưng khi thanh toán bị trừ tiền giá mới gây lỗi Amount Mismatch tại cổng thanh toán.
+- Khi nhân viên POS hoặc Khách mua vé chọn một ghế cụ thể, hệ thống sẽ phân tích thời gian thực và tự động ghép các quy tắc trong Ma trận này lại để tính ra tổng tiền chính xác nhất.
+
+Màn hình 4: Quản lý Chiến dịch Khuyến Mãi & Voucher
+- Khởi tạo Voucher đa dạng: Giảm giá theo %, theo số tiền cố định, hoặc mua 2 vé tặng 1 bắp.
+- Tiêu chí kích hoạt: Áp dụng trên toàn hệ thống hoặc chỉ áp dụng cho một rạp cụ thể đang vắng khách để kích cầu. Thiết lập thời hạn mã và giới hạn số lần sử dụng cho mỗi khách hàng.
+
+Màn hình 5: Trung tâm dữ liệu kinh doanh & Đối soát doanh thu (BI Dashboard & Revenue Sharing)
+- Báo cáo Doanh thu Đa chiều: Biểu đồ trực quan xem xét doanh thu theo thời gian, theo cụm rạp, theo bộ phim (Phim nào là "Vua phòng vé").
+- Phân loại Nguồn thanh toán: Chia tách báo cáo tiền mặt tại quầy và tiền thanh toán online (VNPAY/MoMo) để gửi Kế toán.
+- Báo cáo Đối soát với Nhà Phát Hành Phim (Revenue Sharing): Tính toán chính xác tỷ lệ ăn chia doanh thu tiền vé (Ví dụ 50/50, 40/60) với các đối tác phát hành phim (CJ, Lotte...) dựa trên số lượng vé thực bán, làm cơ sở xuất hóa đơn đối soát minh bạch hàng tháng.
+
+---
+
+III. PHÂN HỆ AI THÔNG MINH (AI-POWERED PORTAL SPECIFICATION)
+Phân hệ này được thiết kế theo mô hình AI Agent có kiểm soát bằng cách sử dụng framework LangChain ở Backend NestJS, kết hợp với các kỹ thuật Function Calling và Collaborative Filtering. Mục tiêu là đảm bảo dữ liệu đầu ra chính xác 100% từ SQL Server, ngăn chặn hoàn toàn hiện tượng AI tự bịa thông tin.
+
+1. TRỢ LÝ ẢO AI CHATBOT ĐẶT VÉ TỰ ĐỘNG (AUTONOMOUS ACTION AGENT)
+1.1. Kịch bản Giao diện Người dùng (UI/UX Chat Widget)
+- Vị trí: Một nút bong bóng chat tròn nổi cố định ở góc dưới bên phải màn hình Next.js.
+- Tương tác: Khi click vào sẽ mở ra một cửa sổ chat (Chat Window). Hỗ trợ hiển thị tin nhắn dạng văn bản (Text) thông thường và Rich Component Cards (Thẻ UI động).
+- Thẻ UI động sẽ hiển thị trực quan: Poster phim, Tên phim, Rạp, Khung giờ chiếu và một nút bấm [Chọn Ghế Ngay] để dẫn khách thẳng tới màn hình chọn ghế hoặc nút [Thanh Toán Ngay].
+
+1.2. Cấu hình Tính cách và Luật Tối cao (System Prompt Engineering)
+- Khi khởi tạo phiên chat, Backend NestJS sẽ bọc câu chat của khách kèm theo một đoạn cấu hình hệ thống (System Prompt) bắt buộc như sau:
+"Bạn là 'Trợ lý ảo Rạp Phim Thông Minh', đại diện cho chuỗi rạp phim toàn quốc. Bạn chỉ được phép hỗ trợ khách hàng các tác vụ liên quan đến: Tìm kiếm phim, Tra cứu rạp, Xem lịch chiếu và Đặt ghế. LUẬT TỐI CAO: Bạn KHÔNG ĐƯỢC PHÉP tự bịa đặt thông tin về giờ chiếu, giá vé, hoặc tên phòng chiếu. Bạn bắt buộc phải kích hoạt các công cụ (Tools) được cung cấp để lấy dữ liệu thật từ SQL Server. Nếu dữ liệu trống, hãy trả lời lịch sự."
+
+1.3. Đặc tả Kỹ thuật Hệ thống Hàm (AI Agent Tools Definition)
+Backend cung cấp cho AI Agent các hàm (Tools) được định nghĩa bằng thư viện Zod để bóc tách tham số từ câu chat của khách hàng:
+- `search_movies(genre, keyword)`: Truy vấn danh sách phim theo thể loại hoặc từ khóa. (Logic: Gọi Prisma quét bảng Movies/MovieGenres).
+- `get_showtimes(cinemaName, timeAfter, date)`: Lấy lịch chiếu tại một rạp cụ thể.
+- `check_seats(showtimeId)`: Quét bảng ghế đếm số lượng ghế trống.
+- `find_adjacent_seats(showtimeId, seatType, quantity)`: [Nâng cấp Action] Quét ma trận ghế trống, áp dụng thuật toán tìm kiếm các vị trí ghế trống cạnh nhau có góc nhìn tốt nhất.
+- `hold_seats_and_create_order(showtimeId, seatIds[])`: [Nâng cấp Action] Gọi trực tiếp sang module đặt vé để kích hoạt Redis Distributed Lock trong 10 phút và tạo đơn hàng Pending.
+
+1.4. Kịch bản xử lý luồng đi của dữ liệu (Data & Intent Routing)
+- Trường hợp 1 (Hỏi ngoài lề): Khách chat "Làm giúp mình bài thơ" -> AI nhận diện ngoài phạm vi -> Tự động từ chối lịch sự dựa trên System Prompt.
+- Trường hợp 2 (Hỏi lịch chiếu thông thường): Khách chat "Tìm phim ma chiếu sau 20h ở GigaMall" -> AI bóc tách JSON gọi `get_showtimes` -> Trả về câu trả lời tự nhiên kèm thẻ UI [Chọn Ghế Ngay].
+- Trường hợp 3 (Luồng Đặt Vé Tự Động & Two-step Flow):
+  + Khách chat: "Đặt 2 ghế VIP xem Quỷ Cẩu tối nay ở GigaMall".
+  + AI bóc tách và gọi hàm `find_adjacent_seats` -> DB trả về cặp ghế trống tốt nhất là G11 - G12.
+  + AI hiển thị xác nhận (Bước 1): "Mình tìm được cặp ghế VIP đẹp nhất là G11-G12 lúc 20:30. Bạn có đồng ý giữ cặp ghế này không?" kèm 2 nút bấm UI: [Đồng Ý] và [Đổi Ghế Khác].
+  + Khách bấm [Đồng Ý] (Bước 2) -> Frontend kích hoạt gọi hàm `hold_seats_and_create_order` -> Trả về luôn thẻ UI có nút [Thanh toán VNPAY ngay] kèm đồng hồ đếm ngược 10 phút ngay trong ô chat.
+
+2. GỢI Ý PHIM THEO BỐI CẢNH (CONTEXT-AWARE RECOMMENDATION ENGINE)
+Không sử dụng các thuật toán random tĩnh, hệ thống xây dựng một Cỗ máy gợi ý (Recommendation Pipeline) dựa trên lịch sử hành vi của người dùng và bối cảnh thời gian thực để cá nhân hóa giao diện trang chủ.
+
+2.1. Kịch bản Thu thập Dữ liệu Hành vi (Behavioral Data Ingestion)
+Hệ thống âm thầm ghi nhận dữ liệu từ phía Client và lưu vào SQL Server:
+- Hành động Xem (Implicit Feedback): Khách dừng lại đọc thông tin phim quá 15 giây -> Lưu vết thể loại phim vào lịch sử.
+- Hành động Mua (Explicit Feedback): Khách thanh toán vé thành công -> Ghi nhận ID phim và cộng điểm trọng số cao (Weight) cho các tag thể loại/đạo diễn.
+
+2.2. Kiến trúc xử lý hiệu năng (Pre-computed Caching Pipeline)
+Hệ thống KHÔNG tính toán ma trận độ tương đồng Cosine theo thời gian thực (Real-time) trên Database để tránh nghẽn cổ chai (Bottleneck).
+- Worker Pipeline (Tính toán ngầm): Hàng đêm lúc 12h, một Background Job phân tích dữ liệu mua hàng của User để phân loại nhãn (Tag: Couple nếu >70% đơn hàng mua 2 vé + ghế đôi; Tag: Family nếu đơn hàng có vé trẻ em).
+- Tính sẵn Kịch Bản (Contextual Vectors): Hệ thống tính toán trước 3 ma trận gợi ý theo khung giờ (Sáng Chủ Nhật -> Ưu tiên Phim gia đình/Hoạt hình; Tối Thứ 7 -> Ưu tiên Phim hành động/Kinh dị) và lưu trữ sẵn vào Redis Cache dưới cấu trúc Key: `user:[Id]:recommendations:[context_type]`.
+- Truy xuất Real-time: Khi User tải trang chủ, Next.js kiểm tra thời gian thực tế của máy client, gửi tham số bối cảnh lên Backend -> NestJS dùng lệnh GET trực tiếp từ Redis xuất dữ liệu ra màn hình trong vòng dưới 5ms. (Xử lý Cold Start: Với User mới tinh, hệ thống sẽ fallback trả về danh sách Trending top 5 phim có tỷ lệ lấp đầy cao nhất).
+
+3. AI AUTO-SCHEDULER COPILOT (TRỢ LÝ XẾP LỊCH CHIẾU CHO QUẢN LÝ RẠP)
+Tính năng mới hoàn toàn: Module hỗ trợ ra quyết định kinh doanh dành riêng cho tài khoản Cinema Manager để giải quyết nỗi đau xếp lịch thủ công.
+
+Luồng hoạt động:
+- Vào mỗi tối Thứ 5 hàng tuần, Quản lý rạp truy cập trang `/manager/scheduler`. Thay vì một bảng lịch trống, hệ thống hiển thị nút [AI Generate Schedule Draft] (Tạo lịch nháp bằng AI).
+- Khi bấm nút, một request được gửi sang AI Analytics Service. AI tiến hành quét bảng thống kê doanh thu tuần trước, tỷ lệ lấp đầy ghế (Occupancy Rate) của từng bộ phim tại rạp đó, kết hợp với độ hot của các phim mới chuẩn bị khởi chiếu.
+- Tối ưu hóa (Optimization Algorithm): AI phân bổ suất chiếu dựa trên thuật toán (Ví dụ: Phim hot xếp 8 suất/ngày vào phòng IMAX và giờ vàng; Phim ít khách xếp 2 suất/ngày vào khung giờ thấp điểm).
+- Bộ lọc Kiểm duyệt Cứng (Hard Validation Logic): AI trả về một mảng JSON cấu hình lịch nháp. Mảng này bắt buộc phải đi qua một vòng kiểm duyệt bằng code cứng (TypeScript) ở Backend NestJS để check các quy định (Đảm bảo khoảng cách dọn phòng >= 20 phút, giờ đóng cửa rạp, giới hạn ca trực).
+- Rendering & Phê duyệt: Sau khi qua bộ lọc không lỗi, kết quả được render lên giao diện Timeline kéo thả dạng bản nháp màu xám. Quản lý rạp chỉ cần rà soát lại bằng mắt, chỉnh sửa thủ công nếu muốn, rồi bấm nút [Duyệt và xuất bản lịch tuần mới] để kích hoạt lịch chiếu ra toàn bộ hệ thống.

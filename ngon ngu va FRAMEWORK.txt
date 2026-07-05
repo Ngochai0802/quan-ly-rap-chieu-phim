@@ -1,0 +1,35 @@
+- BACKEND: NODE.JS (TYPESCRIPT) + NESTJS FRAMEWORK
+Mặc dù Java Spring Boot hay C# (.NET Core) rất mạnh cho doanh nghiệp, nhưng để làm một hệ thống tích hợp AI Agent mượt mà nhất, Node.js đang là ông vua nhờ hệ sinh thái AI phát triển với tốc độ chóng mặt.
+
+Framework chính: NestJS (Dựa trên nền Node.js).
+
+Tại sao chọn: NestJS sử dụng TypeScript 100%. Nó ép bạn viết code theo mô hình lập trình hướng đối tượng (OOP), Dependency Injection giống y hệt Java Spring Boot nhưng nhẹ và nhanh hơn. Các chuỗi lớn hiện nay đang chuyển dịch sang NestJS rất nhiều vì code cực kỳ thấu đáo, dễ bảo trì.
+
+- ORM (Kết nối Database): Prisma ORM.
+
+Tại sao chọn: Thay vì viết lệnh SQL thô dễ sai chính tả, Prisma giúp bạn mapping từ file schema.prisma sang SQL Server cực kỳ nhanh, hỗ trợ gợi ý code (IntelliSense) tận răng khi viết API.
+
+- Xử lý Real-time (WebSocket): Socket.IO (Tích hợp sẵn trong NestJS Gateway).
+
+Tại sao chọn: Để cân bài toán giật ghế Real-time, WebSocket của Node.js xử lý bất đồng bộ (Asynchronous) cực tốt, nhẹ hơn rất nhiều so với các công nghệ khác.
+
+-Hàng đợi & Caching: Redis + BullMQ.
+
+Tại sao chọn: Dùng để làm cổng khóa ghế tạm thời 10 phút trên RAM và xử lý tác vụ hủy ghế ngầm mà không làm nghẽn SQL Server như chúng ta đã phản biện ở trên.
+
+- AI Framework: LangChain x bộ não OpenAI/Gemini API.
+
+Tại sao chọn: Thư viện tối cao để viết AI Agent, xử lý cấu hình System Prompt và bóc tách Function Calling chuẩn chỉnh nhất hiện nay.
+
+- FRONTEND: TYPESCRIPT + NEXT.JS FRAMEWORK (REACT)
+Đã làm web xịn sò chuẩn CGV năm 2026 thì không ai dùng React SPA (Cơ chế CSR cũ kỹ tạo file index.html trống) nữa, vì nó làm trang web load chậm và SEO cực kỳ kém (Khách tìm tên rạp trên Google không ra).
+
+-Framework chính: Next.js (Bản mới nhất dùng App Router).
+
+Tại sao chọn: Next.js là framework tối cao xây dựng trên nền React. Nó hỗ trợ Server-Side Rendering (SSR) — nghĩa là các trang như Trang chủ, Chi tiết phim, Lịch chiếu sẽ được render sẵn từ Server rồi mới trả về cho khách. Web sẽ load nhanh như điện xuyệt và tối ưu SEO tuyệt đối.
+
+-Quản lý trạng thái Real-time: Socket.io-client kết hợp với Zustand (Thay thế cho Redux cũ kỹ, nặng nề) để quản lý ma trận ghế động.
+
+-Giao diện (UI Styling): Tailwind CSS kết hợp với Shadcn UI hoặc Ant Design.
+
+Tại sao chọn: Shadcn UI đang là hot trend toàn cầu vì giao diện siêu đẹp, tối giản, chuẩn chỉnh, giúp bạn dựng màn hình Dashboard Admin hay giao diện đặt vé mượt mà chỉ trong vài nốt nhạc.

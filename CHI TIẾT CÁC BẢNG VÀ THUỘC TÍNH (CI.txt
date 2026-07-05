@@ -1,0 +1,331 @@
+# CHI TIẾT CÁC BẢNG VÀ THUỘC TÍNH (CINEMA CHAIN DATABASE SPECIFICATION)
+
+## MODULE 1: TỔ CHỨC VÀ HẠ TẦNG RẠP (5 Bảng)
+
+### 1. Bảng Cinema (Cụm rạp)
+Mục đích: Lưu trữ thông tin danh sách các cụm rạp trên toàn quốc.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của cụm rạp. |
+| name | NVARCHAR(150) | Not Null | Tên cụm rạp (Ví dụ: CGV GigaMall, CGV Hùng Vương Plaza). |
+| address | NVARCHAR(500) | Not Null | Địa chỉ chi tiết của rạp để khách hàng tìm đường. |
+| city | NVARCHAR(100) | Not Null | Thành phố/Tỉnh thành (Dùng để hiển thị bộ lọc Tỉnh/Thành phố). |
+| basePrice | DECIMAL(18,2) | Not Null | [VÁ LỖI] Giá cơ sở của rạp (Rạp trung tâm cao hơn rạp tỉnh). |
+| status | VARCHAR(20) | Default: 'Active' | Trạng thái rạp (Active: Đang chạy, Inactive: Tạm đóng cửa). |
+| createdAt | DATETIME | Default: GETDATE() | Ngày giờ cụm rạp này được khởi tạo trên hệ thống. |
+
+### 2. Bảng Room (Phòng chiếu)
+Mục đích: Lưu trữ các phòng chiếu trực thuộc một cụm rạp cụ thể.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của phòng chiếu. |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema(id) | Thuộc về cụm rạp nào (ON DELETE CASCADE). |
+| name | NVARCHAR(50) | Not Null | Tên phòng chiếu (Ví dụ: Phòng 1, Phòng IMAX). |
+| totalSeats | INT | Not Null | Tổng số lượng ghế vật lý được lắp đặt trong phòng này. |
+
+### 3. Bảng Seat (Ghế cứng vật lý)
+Mục đích: Lưu sơ đồ ma trận vị trí ghế cố định của từng phòng chiếu.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của cái ghế. |
+| roomId | UNIQUEIDENTIFIER | FK -> Room(id) | Ghế này nằm ở phòng chiếu nào (ON DELETE CASCADE). |
+| row | VARCHAR(2) | Not Null | Ký hiệu hàng ghế (Ví dụ: A, B, C, D, H...). |
+| number | INT | Not Null | Số thứ tự của ghế trong hàng đó (Ví dụ: 1, 2, 3...). |
+| type | VARCHAR(20) | Default: 'Standard' | Loại ghế để tính tiền (Standard: Thường, VIP, Sweetbox: Ghế đôi). |
+
+### 4. Bảng PriceSetting (Ma trận cấu hình giá vé)
+Mục đích: Lưu các quy tắc phụ thu cố định của tổng công ty để tính toán giá vé tự động.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh quy tắc giá. |
+| cinemaId | UNIQUEIDENTIFIER | Nullable, FK -> Cinema | [VÁ LỖI] Áp dụng cho rạp nào (Nếu Null là áp dụng toàn quốc). |
+| seatType | VARCHAR(20) | Not Null | Áp dụng cho loại ghế nào (Standard, VIP, Sweetbox). |
+| dayType | VARCHAR(20) | Not Null | Áp dụng cho ngày nào (Weekday, Weekend, Holiday). |
+| timeType | VARCHAR(20) | Not Null | Áp dụng cho khung giờ nào (Morning, PrimeTime). |
+| additionalPrice | DECIMAL(18,2) | Not Null | Số tiền cộng thêm vào giá sàn (Ví dụ: Ghế VIP +20.000đ). |
+
+### 5. Bảng CinemaManager (Phân quyền quản lý cụm rạp)
+Mục đích: Xác định tài khoản Quản lý nào có quyền điều hành cụm rạp nào.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh bản ghi liên kết. |
+| userId | UNIQUEIDENTIFIER | FK -> User(id) | ID tài khoản của người giữ quyền Quản lý (Manager). |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema(id) | ID cụm rạp được giao quyền quản lý. |
+
+## 🎬 MODULE 2: DANH MỤC PHIM VÀ LỊCH CHIẾU (3 Bảng)
+
+### 6. Bảng Movie (Kho phim tổng)
+Mục đích: Lưu trữ toàn bộ thông tin nội dung phim do tổng công ty quản lý.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của bộ phim. |
+| title | NVARCHAR(250) | Not Null | Tên bộ phim. |
+| description | NVARCHAR(MAX) | Nullable | Tóm tắt nội dung cốt truyện phim. |
+| duration | INT | Not Null | Thời lượng phim (Tính bằng số phút). |
+| releaseDate | DATETIME | Not Null | Ngày phim bắt đầu khởi chiếu ngoài rạp. |
+| endDate | DATETIME | Not Null | Ngày phim dự kiến dừng chiếu hẳn. |
+| imagePosterUrl | VARCHAR(500) | Not Null | Link ảnh poster phim hiển thị ngoài trang chủ. |
+| trailerUrl | VARCHAR(500) | Nullable | Link video trailer phim (Youtube/Vimeo). |
+| ageRestriction | VARCHAR(10) | Default: 'P' | Nhãn giới hạn độ tuổi xem phim (P, K, C13, C16, C18). |
+| sharingRate | DECIMAL(5,2) | Default: 0.50 | Tỷ lệ doanh thu vé ăn chia với nhà phát hành phim. |
+
+### 7. Bảng MovieGenre (Thể loại phim)
+Mục đích: Phục vụ tính năng tìm kiếm, phân loại và làm sạch dữ liệu cho AI lọc phim.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh thể loại. |
+| movieId | UNIQUEIDENTIFIER | FK -> Movie(id) | Thuộc về bộ phim nào (ON DELETE CASCADE). |
+| genreName | NVARCHAR(50) | Not Null | Tên thể loại (Ví dụ: Hành động, Kinh dị, Tình cảm). |
+
+### 8. Bảng Showtime (Suất chiếu cụ thể)
+Mục đích: Lưu lịch chiếu phim động tại các phòng và các rạp.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của suất chiếu. |
+| movieId | UNIQUEIDENTIFIER | FK -> Movie(id) | Suất này chiếu phim nào. |
+| roomId | UNIQUEIDENTIFIER | FK -> Room(id) | Suất này chiếu tại phòng nào. |
+| startTime | DATETIME | Not Null | Ngày và Giờ bắt đầu chiếu. |
+| endTime | DATETIME | Not Null | Giờ kết thúc (= Giờ bắt đầu + thời lượng phim + 20 phút dọn). |
+| basePrice | DECIMAL(18,2) | Not Null | Giá vé sàn/giá nền gốc áp dụng cho suất chiếu này. |
+
+## ⚡ MODULE 3: BIẾN ĐỘNG REAL-TIME & LOCKING (2 Bảng)
+
+### 9. Bảng ShowtimeSeat (Trạng thái ghế động theo suất chiếu)
+Mục đích: Quản lý trạng thái trống/bán của từng cái ghế ứng với từng suất chiếu riêng biệt.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh trạng thái ghế động. |
+| showtimeId | UNIQUEIDENTIFIER | FK -> Showtime(id) | Thuộc suất chiếu nào (ON DELETE CASCADE). |
+| seatId | UNIQUEIDENTIFIER | FK -> Seat(id) | Đại diện cho vị trí ghế cứng nào. |
+| status | INT | Default: 0 | 0: Trống, 1: Đang khóa giữ chỗ, 2: Đã bán, 3: Ghế hỏng. |
+| lockedUntil | DATETIME | Nullable | Thời gian hết hạn khóa ghế giữ chỗ. |
+| lockedByUserId | UNIQUEIDENTIFIER | Nullable, FK -> User | ID tài khoản đang giữ chiếc ghế này. |
+
+### 10. Bảng RedisLockLog (Nhật ký khóa tầng ứng dụng)
+Mục đích: Lưu vết khóa phân tán để chống hiện tượng tranh chấp ghế siêu tải.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh log khóa. |
+| lockKey | VARCHAR(250) | Unique | Chuỗi khóa độc nhất (Ví dụ: lock:showtime:123:seat:A5). |
+| userId | UNIQUEIDENTIFIER | Not Null | ID người dùng thực hiện thao tác kích hoạt khóa bảo mật. |
+| createdAt | DATETIME | Default: GETDATE() | Thời điểm khóa được tạo ra. |
+
+## 👥 MODULE 4: HỆ THỐNG TÀI KHOẢN & PHÂN QUYỀN (4 Bảng)
+
+### 11. Bảng User (Người dùng tổng)
+Mục đích: Lưu trữ thông tin đăng nhập của Khách hàng, Nhân viên, Quản lý, Admin.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của người dùng. |
+| email | VARCHAR(150) | Unique | Email dùng làm tài khoản đăng nhập. |
+| passwordHash | VARCHAR(MAX) | Not Null | Mật khẩu đã được băm mã hóa bảo mật. |
+| fullName | NVARCHAR(100) | Not Null | Họ và tên đầy đủ của người dùng. |
+| phoneNumber | VARCHAR(20) | Nullable | Số điện thoại liên hệ. |
+| createdAt | DATETIME | Default: GETDATE() | Ngày tài khoản được đăng ký thành công. |
+
+### 12. Bảng Role (Danh mục quyền hạn)
+Mục đích: Định nghĩa các cấp bậc/vai trò có trong hệ thống.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của quyền. |
+| name | VARCHAR(50) | Unique | Tên quyền (SuperAdmin, Manager, Staff, Customer). |
+
+### 13. Bảng UserRole (Bảng trung gian phân quyền RBAC)
+Mục đích: Liên kết tài khoản người dùng với các vai trò.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| userId | UNIQUEIDENTIFIER | PK, FK -> User | ID tài khoản người dùng (ON DELETE CASCADE). |
+| roleId | UNIQUEIDENTIFIER | PK, FK -> Role | ID vai trò được gán cho tài khoản (ON DELETE CASCADE). |
+
+### 14. Bảng CustomerProfile (Hồ sơ thành viên của Khách hàng)
+Mục đích: Lưu trữ thông tin tích lũy, chi tiêu và thăng hạng riêng cho Khách hàng.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của hồ sơ thành viên. |
+| userId | UNIQUEIDENTIFIER | Unique, FK -> User | Trỏ đến ID của tài khoản người dùng. |
+| totalSpending | DECIMAL(18,2) | Default: 0.00 | Tổng số tiền khách hàng đã chi tiêu. |
+| currentPoints | INT | Default: 0 | Số điểm tích lũy hiện tại khách đang có. |
+| membershipRank | VARCHAR(20) | Default: 'Classic' | Hạng thành viên hiện tại của khách (Classic, VIP, VVIP). |
+
+## 🎟️ MODULE 5: HÓA ĐƠN, VÉ VÀ ĐỐI SOÁT (5 Bảng)
+
+### 15. Bảng Order (Hóa đơn tổng)
+Mục đích: Ghi lại thông tin của một giao dịch mua vé và bắp nước.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của hóa đơn. |
+| userId | UNIQUEIDENTIFIER | FK -> User(id) | Ai là người thực hiện mua đơn hàng này. |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema(id) | Đơn hàng phát sinh tại rạp nào để tính doanh thu. |
+| promotionId | UNIQUEIDENTIFIER | Nullable, FK | Mã chiến dịch khuyến mãi được áp dụng. |
+| totalPrice | DECIMAL(18,2) | Not Null | Số tiền cuối cùng khách phải trả sau khi tính vé, bắp nước. |
+| status | VARCHAR(20) | Default: 'Pending' | Trạng thái đơn: Pending, Paid, Cancelled, Refunding. |
+| orderCode | VARCHAR(50) | Unique | Mã giao dịch độc nhất gửi sang cổng thanh toán. |
+| createdAt | DATETIME | Default: GETDATE() | Ngày giờ phát sinh giao dịch. |
+*(Đã xóa paymentMethod để tách riêng thành bảng OrderPayment)*
+
+### 15b. [MỚI VÁ LỖI] Bảng OrderPayment (Giao dịch thanh toán/Tách Bill)
+Mục đích: Hỗ trợ tính năng Tách Bill (Khách trả 1 phần tiền mặt, 1 phần quẹt thẻ).
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh thanh toán. |
+| orderId | UNIQUEIDENTIFIER | FK -> Order(id) | Thuộc về hóa đơn nào (ON DELETE CASCADE). |
+| method | VARCHAR(20) | Not Null | Phương thức thanh toán (CASH, VNPAY, MOMO). |
+| amount | DECIMAL(18,2) | Not Null | Số tiền thanh toán cho phương thức này. |
+| status | VARCHAR(20) | Default: 'Success' | Trạng thái (Pending, Success, Failed). |
+
+### 16. Bảng Ticket (Vé xem phim chi tiết)
+Mục đích: Lưu chi tiết thông tin của từng chiếc vé nằm trong hóa đơn tổng.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của chiếc vé. |
+| orderId | UNIQUEIDENTIFIER | FK -> Order(id) | Thuộc về hóa đơn tổng nào (ON DELETE CASCADE). |
+| showtimeSeatId | UNIQUEIDENTIFIER | FK -> ShowtimeSeat | Vé này tương ứng với vị trí ghế nào của suất chiếu nào. |
+| finalPrice | DECIMAL(18,2) | Not Null | Giá tiền thực tế của riêng chiếc vé này. |
+
+### 17. Bảng TicketQRCode (Mã QR soát vé)
+Mục đích: Lưu thông tin mã hóa bảo mật phục vụ check-in.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh log QR. |
+| ticketId | UNIQUEIDENTIFIER | FK -> Ticket(id) | Mã QR này đại diện cho chiếc vé cụ thể nào. |
+| qrCodeHash | VARCHAR(250) | Unique | Chuỗi mã hóa bảo mật dùng để sinh đồ họa QR Code. |
+| status | VARCHAR(20) | Default: 'Active' | [VÁ LỖI] Trạng thái: Active (Chưa dùng), Scanned (Đã vào cửa), Revoked (Bị hủy do nhân viên In Lại Vé). |
+| usedAt | DATETIME | Nullable | Thời điểm chính xác nhân viên quét mã cho khách. |
+| scannedByUserId | UNIQUEIDENTIFIER | Nullable | Lưu vết ID của nhân viên soát vé đã thực hiện quét mã này. |
+
+### 18. Bảng PointLog (Lịch sử điểm thành viên)
+Mục đích: Ghi lại nhật ký biến động điểm.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh dòng log điểm. |
+| customerProfileId | UNIQUEIDENTIFIER | FK -> Profile | Tác động vào tài khoản thành viên nào. |
+| orderId | UNIQUEIDENTIFIER | FK -> Order(id) | Biến động này phát sinh từ đơn hàng nào. |
+| pointsChanged | INT | Not Null | Số điểm biến động (+10, -50). |
+| type | VARCHAR(10) | Not Null | Phân loại biến động (Earn: Cộng điểm, Spent: Tiêu điểm). |
+| createdAt | DATETIME | Default: GETDATE() | Thời gian ghi nhận. |
+
+## 🍿 MODULE 6: DỊCH VỤ ĐI KÈM & KHO VẬN HÀNH (3 Bảng)
+
+### 19. Bảng Concession (Danh mục Bắp nước tổng)
+Mục đích: Lưu danh mục thực đơn thức ăn và đồ uống.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của combo bắp nước. |
+| name | NVARCHAR(150) | Not Null | Tên combo bắp nước. |
+| price | DECIMAL(18,2) | Not Null | Giá bán niêm yết của combo. |
+| imageUrl | VARCHAR(500) | Not Null | Đường dẫn ảnh để render lên app/web. |
+| status | VARCHAR(20) | Default: 'Available' | Trạng thái hàng hóa (Available, OutOfStock). |
+
+### 20. Bảng OrderItem (Chi tiết bắp nước trong hóa đơn)
+Mục đích: Ghi lại số lượng các món bắp nước mà khách mua kèm.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh chi tiết bắp nước. |
+| orderId | UNIQUEIDENTIFIER | FK -> Order(id) | Thuộc về hóa đơn tổng nào. |
+| concessionId | UNIQUEIDENTIFIER | FK -> Concession | Khách mua món combo bắp nước nào. |
+| quantity | INT | Not Null | Số lượng phần bắp nước đặt mua. |
+| priceAtPurchase | DECIMAL(18,2) | Not Null | [VÁ LỖI] Lưu vết cứng giá tiền Bắp/Nước tại THỜI ĐIỂM MUA để Kế toán đối soát chuẩn xác. |
+
+### 21. Bảng InventoryStock (Quản lý tồn kho thực tế tại rạp)
+Mục đích: Lưu trữ số lượng tồn kho của bắp nước tại từng cụm rạp.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh bản ghi kho. |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema(id) | Kho hàng của cụm rạp cụ thể nào. |
+| concessionId | UNIQUEIDENTIFIER | FK -> Concession | Mặt hàng bắp nước cụ thể nào. |
+| stockQuantity | INT | Default: 0 | Số lượng thực tế còn lại tại quầy rạp đó. |
+
+## 🏷️ MODULE 7: KHUYẾN MÃI VÀ CHIẾN DỊCH (3 Bảng)
+
+### 22. Bảng Promotion (Chiến dịch khuyến mãi tổng)
+Mục đích: Quản lý thông tin thời hạn của các chương trình marketing lớn.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh chiến dịch marketing. |
+| name | NVARCHAR(150) | Not Null | Tên chương trình. |
+| description | NVARCHAR(500) | Not Null | Mô tả ngắn gọn về quy định/thể lệ. |
+| startDate | DATETIME | Not Null | Ngày bắt đầu. |
+| endDate | DATETIME | Not Null | Ngày kết thúc. |
+
+### 23. Bảng Voucher (Mã giảm giá chi tiết)
+Mục Tính: Lưu thông tin cấu hình điều kiện và giá trị giảm giá của từng mã code.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của mã giảm giá. |
+| promotionId | UNIQUEIDENTIFIER | FK -> Promotion | Trực thuộc chiến dịch marketing tổng nào. |
+| code | VARCHAR(50) | Unique | Chuỗi ký tự khách nhập vào (Ví dụ: CGV2026). |
+| discountType | VARCHAR(20) | Not Null | Kiểu giảm tiền (Percent, Fixed). |
+| discountValue | DECIMAL(18,2) | Not Null | Giá trị giảm. |
+| minOrderValue | DECIMAL(18,2) | Not Null | Số tiền hóa đơn tối thiểu để được quyền dùng mã. |
+| maxUses | INT | Not Null | Tổng số lần tối đa mã này được phép sử dụng chung. |
+| maxUsesPerUser | INT | Not Null | [VÁ LỖI] Giới hạn số lần dùng CHO MỖI KHÁCH HÀNG (chống User lạm dụng mã). |
+| usedCount | INT | Default: 0 | Số lượt thực tế hệ thống đã bị dùng. |
+
+### 24. Bảng UserVoucherLog (Nhật ký dùng mã giảm giá)
+Mục đích: Lưu vết lịch sử dùng mã của khách hàng.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh log dùng voucher. |
+| userId | UNIQUEIDENTIFIER | FK -> User(id) | Tài khoản khách hàng nào đã sử dụng mã. |
+| voucherId | UNIQUEIDENTIFIER | FK -> Voucher(id) | Khách đã áp dụng mã giảm giá cụ thể nào. |
+| usedAt | DATETIME | Default: GETDATE() | Ngày giờ khách bấm sử dụng mã thành công. |
+
+## ⏱️ MODULE 8: PHÂN HỆ NHÂN SỰ VÀ CA LÀM VIỆC (2 Bảng)
+
+### 25. Bảng StaffShift (Nhật ký quản lý ca trực nhân viên)
+Mục đích: Quản lý thời gian, doanh thu két để đối soát thâm hụt tài chính.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của ca trực. |
+| userId | UNIQUEIDENTIFIER | Not Null | Tài khoản nhân viên nào đang trực ca này. |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema(id) | Nhân viên đứng quầy tại cụm rạp nào. |
+| clockInTime | DATETIME | Default: GETDATE() | Thời điểm mở ca trực. |
+| clockOutTime | DATETIME | Nullable | Thời điểm kết thúc ca làm. |
+| openingFloat | DECIMAL(18,2) | Not Null | Số tiền lẻ bàn giao đầu ca để thối tiền cho khách. |
+| closingCash | DECIMAL(18,2) | Nullable | Số tiền mặt thực đếm bằng tay cuối ca trực nhập vào. |
+| discrepancy | DECIMAL(18,2) | Nullable | Lệch tiền (= Thực đếm - Hệ thống). Lệch âm sinh log báo cáo. |
+
+### 25b. [MỚI VÁ LỖI] Bảng IncidentLog (Báo cáo sự cố an ninh/kỹ thuật)
+Mục đích: Báo cáo khẩn cấp Lệch Âm két tiền hoặc Sự cố ghế hỏng (Collision Alert) cho Admin.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh sự cố. |
+| cinemaId | UNIQUEIDENTIFIER | FK -> Cinema | Sự cố xảy ra tại rạp nào. |
+| type | VARCHAR(50) | Not Null | Loại sự cố: 'CASH_SHORTAGE' (Lệch âm), 'MAINTENANCE' (Khóa ghế). |
+| severity | VARCHAR(20) | Default: 'HIGH' | Mức độ nghiêm trọng (LOW, MEDIUM, HIGH, CRITICAL). |
+| description | NVARCHAR(MAX) | Not Null | Mô tả: "Nhân viên A chốt ca thiếu hụt" hoặc "Ghế A5 hỏng, đã có khách mua". |
+| status | VARCHAR(20) | Default: 'Open' | Trạng thái xử lý sự cố (Open, InProgress, Resolved). |
+| createdAt | DATETIME | Default: GETDATE() | Thời điểm xảy ra sự cố. |
+
+## 🤖 MODULE 9: PHÂN HỆ AI VÀ GỢI Ý CÁ NHÂN HÓA (3 Bảng)
+
+### 26. Bảng AiChatSession (Phiên làm việc với Chatbot)
+Mục đích: Tạo môi trường quản lý độc lập cho từng phiên trò chuyện AI.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh phiên chat. |
+| userId | UNIQUEIDENTIFIER | Nullable, FK | ID tài khoản người chat (Để trống nếu chưa đăng nhập). |
+| sessionToken | VARCHAR(250) | Unique | Token mã hóa độc nhất lưu ở trình duyệt nhận diện phiên. |
+| createdAt | DATETIME | Default: GETDATE() | Thời điểm mở ô chat. |
+
+### 27. Bảng AiChatMessage (Chi tiết tin nhắn hội thoại AI)
+Mục đích: Lưu nội dung text trò chuyện để AI hiểu ngữ cảnh (Context).
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh duy nhất của tin nhắn. |
+| sessionId | UNIQUEIDENTIFIER | FK -> ChatSession | Thuộc về phiên trò chuyện cụ thể nào. |
+| role | VARCHAR(20) | Not Null | Vai trò gửi tin nhắn (user: Khách hàng, assistant: AI). |
+| content | NVARCHAR(MAX) | Not Null | Nội dung chi tiết câu nói. |
+| hasCardAttached | BIT | Default: 0 | Đánh dấu tin nhắn phản hồi của AI có đính kèm thẻ UI không. |
+| createdAt | DATETIME | Default: GETDATE() | Thời gian gửi tin nhắn. |
+
+### 28. Bảng UserBehaviorLog (Nhật ký hành vi phục vụ AI)
+Mục đích: Ghi vết hành động lướt web và mua hàng của khách để gợi ý phim.
+| Tên Thuộc Tính | Kiểu Dữ Liệu | Ràng Buộc | Ý Nghĩa / Mục Đích Sử Dụng |
+|---|---|---|---|
+| id | UNIQUEIDENTIFIER | PK | Mã định danh dòng log hành vi. |
+| userId | UNIQUEIDENTIFIER | FK -> User(id) | Hành vi của tài khoản khách hàng nào. |
+| movieId | UNIQUEIDENTIFIER | FK -> Movie(id) | Khách đang tương tác với bộ phim cụ thể nào. |
+| actionType | VARCHAR(20) | Not Null | Loại hành vi (VIEW: Đọc chi tiết, BOOKING: Mua vé). |
+| weight | INT | Not Null | Trọng số điểm (VIEW = 1 điểm, BOOKING = 5 điểm). |
+| createdAt | DATETIME | Default: GETDATE() | Thời điểm phát sinh hành vi, dùng làm Context Thời gian. |
