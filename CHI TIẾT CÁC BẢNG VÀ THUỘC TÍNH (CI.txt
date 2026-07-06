@@ -121,6 +121,9 @@ Mục đích: Lưu trữ thông tin đăng nhập của Khách hàng, Nhân viê
 | passwordHash | VARCHAR(MAX) | Not Null | Mật khẩu đã được băm mã hóa bảo mật. |
 | fullName | NVARCHAR(100) | Not Null | Họ và tên đầy đủ của người dùng. |
 | phoneNumber | VARCHAR(20) | Nullable | Số điện thoại liên hệ. |
+| username | VARCHAR(50) | Unique, Nullable | Tên đăng nhập tuỳ chọn (thay vì gõ email). |
+| dateOfBirth | DATE | Nullable | Ngày tháng năm sinh (để chặn trẻ em xem phim 18+). |
+| identityCard | VARCHAR(20) | Unique, Nullable | Số CCCD/CMND dùng để đối chiếu khi cần thiết. |
 | createdAt | DATETIME | Default: GETDATE() | Ngày tài khoản được đăng ký thành công. |
 
 ### 12. Bảng Role (Danh mục quyền hạn)
