@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,51 +7,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ==========================================
-// MODULE 1: TỔ CHỨC VÀ HẠ TẦNG RẠP (5 Bảng)
-// ==========================================
-
 model Cinema {
-  id        String   @id @default(uuid()) @db.UniqueIdentifier
-  name      String   @db.NVarChar(150)
-  address   String   @db.NVarChar(500)
-  city      String   @db.NVarChar(100)
-  basePrice Decimal  @db.Decimal(18, 2)
-  status    String   @default("Active") @db.VarChar(20)
-  createdAt DateTime @default(now())
-
-  // Relations
-  rooms         Room[]
-  managers      CinemaManager[]
-  priceSettings PriceSetting[]
-
-  // Batch 2 & 3 back-relations
-  orders          Order[]
-  inventoryStocks InventoryStock[]
-  staffShifts     StaffShift[]
+  id              String           @id @default(uuid()) @db.UniqueIdentifier
+  name            String           @db.NVarChar(150)
+  address         String           @db.NVarChar(500)
+  city            String           @db.NVarChar(100)
+  imageUrl        String?          @db.NVarChar(2000)
+  mapUrl          String?          @db.NVarChar(2000)
+  amenities       String?          @db.NVarChar(500)
+  basePrice       Decimal          @db.Decimal(18, 2)
+  status          String           @default("Active") @db.VarChar(20)
+  createdAt       DateTime         @default(now())
+  managers        CinemaManager[]
   incidentLogs    IncidentLog[]
+  inventoryStocks InventoryStock[]
+  orders          Order[]
+  priceSettings   PriceSetting[]
+  rooms           Room[]
+  staffShifts     StaffShift[]
 }
 
 model Room {
-  id         String @id @default(uuid()) @db.UniqueIdentifier
-  cinemaId   String @db.UniqueIdentifier
-  name       String @db.NVarChar(50)
+  id         String     @id @default(uuid()) @db.UniqueIdentifier
+  cinemaId   String     @db.UniqueIdentifier
+  name       String     @db.NVarChar(50)
   totalSeats Int
-
-  // Relations
-  cinema    Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
-  seats     Seat[]
-  showtimes Showtime[]
+  cinema     Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  seats      Seat[]
+  showtimes  Showtime[]
 }
 
 model Seat {
-  id     String @id @default(uuid()) @db.UniqueIdentifier
-  roomId String @db.UniqueIdentifier
-  row    String @db.VarChar(2)
-  number Int
-  type   String @default("Standard") @db.VarChar(20)
-
-  // Relations
+  id            String         @id @default(uuid()) @db.UniqueIdentifier
+  roomId        String         @db.UniqueIdentifier
+  row           String         @db.VarChar(2)
+  number        Int
+  type          String         @default("Standard") @db.VarChar(20)
   room          Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
   showtimeSeats ShowtimeSeat[]
 }
@@ -66,42 +54,37 @@ model PriceSetting {
   dayType         String  @db.VarChar(20)
   timeType        String  @db.VarChar(20)
   additionalPrice Decimal @db.Decimal(18, 2)
-
-  // Relations
-  cinema Cinema? @relation(fields: [cinemaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cinema          Cinema? @relation(fields: [cinemaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model CinemaManager {
   id       String @id @default(uuid()) @db.UniqueIdentifier
   userId   String @db.UniqueIdentifier
   cinemaId String @db.UniqueIdentifier
-
-  // Relations
-  cinema Cinema @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cinema   Cinema @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// ==========================================
-// MODULE 2: DANH MỤC PHIM VÀ LỊCH CHIẾU (3 Bảng)
-// ==========================================
-
 model Movie {
-  id             String   @id @default(uuid()) @db.UniqueIdentifier
-  title          String   @db.NVarChar(250)
-  description    String?  @db.NVarChar(Max)
-  duration       Int
-  releaseDate    DateTime
-  endDate        DateTime
-  imagePosterUrl String   @db.VarChar(500)
-  trailerUrl     String?  @db.VarChar(500)
-  ageRestriction String   @default("P") @db.VarChar(10)
-  sharingRate    Decimal  @default(0.50) @db.Decimal(5, 2)
-
-  // Relations
-  genres    MovieGenre[]
-  showtimes Showtime[]
-
-  // Batch 3 back-relations
+  id               String            @id @default(uuid()) @db.UniqueIdentifier
+  title            String            @db.NVarChar(250)
+  titleEn          String?           @db.NVarChar(250)
+  description      String?           @db.NVarChar(Max)
+  descriptionEn   String?           @db.NVarChar(Max)
+  duration         Int
+  releaseDate      DateTime
+  endDate          DateTime
+  imagePosterUrl   String            @db.VarChar(500)
+  trailerUrl       String?           @db.VarChar(500)
+  ageRestriction   String            @default("P") @db.VarChar(10)
+  country          String?           @db.NVarChar(100)
+  language         String?           @db.NVarChar(100)
+  format           String?           @db.VarChar(50)
+  sharingRate      Decimal           @default(0.50) @db.Decimal(5, 2)
+  isBanner         Boolean           @default(false)
+  imageBannerUrl   String?           @db.VarChar(500)
+  genres           MovieGenre[]
+  showtimes        Showtime[]
   userBehaviorLogs UserBehaviorLog[]
 }
 
@@ -109,42 +92,34 @@ model MovieGenre {
   id        String @id @default(uuid()) @db.UniqueIdentifier
   movieId   String @db.UniqueIdentifier
   genreName String @db.NVarChar(50)
-
-  // Relations
-  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  movie     Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
 }
 
 model Showtime {
-  id        String   @id @default(uuid()) @db.UniqueIdentifier
-  movieId   String   @db.UniqueIdentifier
-  roomId    String   @db.UniqueIdentifier
-  startTime DateTime
-  endTime   DateTime
-  basePrice Decimal  @db.Decimal(18, 2)
-
-  // Relations
+  id            String         @id @default(uuid()) @db.UniqueIdentifier
+  movieId       String         @db.UniqueIdentifier
+  roomId        String         @db.UniqueIdentifier
+  startTime     DateTime
+  endTime       DateTime
+  basePrice     Decimal        @db.Decimal(18, 2)
   movie         Movie          @relation(fields: [movieId], references: [id], onDelete: Cascade)
   room          Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
   showtimeSeats ShowtimeSeat[]
 }
 
-// ==========================================
-// MODULE 3: BIẾN ĐỘNG REAL-TIME & LOCKING (2 Bảng)
-// ==========================================
-
 model ShowtimeSeat {
   id             String    @id @default(uuid()) @db.UniqueIdentifier
   showtimeId     String    @db.UniqueIdentifier
   seatId         String    @db.UniqueIdentifier
-  status         Int       @default(0) // 0: Trống, 1: Giữ chỗ, 2: Đã bán, 3: Hỏng
-  lockedUntil    DateTime?
-  lockedByUserId String?   @db.UniqueIdentifier
-
-  // Relations
-  showtime     Showtime @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
-  seat         Seat     @relation(fields: [seatId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  lockedByUser User?    @relation(fields: [lockedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  tickets      Ticket[]
+  status         Int       @default(0)
+  lockedUntil      DateTime?
+  lockedByUserId   String?   @db.UniqueIdentifier
+  lockedByGuestEmail String? @db.VarChar(100)
+  lockedByGuestPhone String? @db.VarChar(20)
+  lockedByUser     User?     @relation(fields: [lockedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  seat           Seat      @relation(fields: [seatId], references: [id], onUpdate: NoAction)
+  showtime       Showtime  @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  tickets        Ticket[]
 }
 
 model RedisLockLog {
@@ -152,94 +127,76 @@ model RedisLockLog {
   lockKey   String   @unique @db.VarChar(250)
   userId    String   @db.UniqueIdentifier
   createdAt DateTime @default(now())
-
-  // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// ==========================================
-// MODULE 4: HỆ THỐNG TÀI KHOẢN & PHÂN QUYỀN (4 Bảng)
-// ==========================================
-
 model User {
-  id           String   @id @default(uuid()) @db.UniqueIdentifier
-  email        String   @unique @db.VarChar(150)
-  passwordHash String   @db.VarChar(Max)
-  fullName     String   @db.NVarChar(100)
-  phoneNumber  String?  @db.VarChar(20)
-  username     String?  @unique @db.VarChar(50)
-  dateOfBirth  DateTime? @db.Date
-  identityCard String?  @unique @db.VarChar(20)
-  createdAt    DateTime @default(now())
-
-  // Relations
-  cinemaManagers  CinemaManager[]
-  redisLockLogs   RedisLockLog[]
-  showtimeSeats   ShowtimeSeat[]
-  userRoles       UserRole[]
-  customerProfile CustomerProfile?
-  orders          Order[]
-
-  userVoucherLogs  UserVoucherLog[]
-  staffShifts      StaffShift[]
+  id               String            @id @default(uuid()) @db.UniqueIdentifier
+  email            String            @unique @db.VarChar(150)
+  passwordHash     String?           @db.VarChar(Max)
+  fullName         String            @db.NVarChar(100)
+  phoneNumber      String?           @db.VarChar(20)
+  createdAt        DateTime          @default(now())
+  dateOfBirth      DateTime?         @db.Date
+  identityCard     String?           @unique @db.VarChar(20)
+  username         String?           @unique @db.VarChar(50)
+  avatarUrl        String?           @db.NVarChar(500)
+  googleId         String?           @db.VarChar(100)
   aiChatSessions   AiChatSession[]
+  cinemaManagers   CinemaManager[]
+  customerProfile  CustomerProfile?
+  orders           Order[]
+  redisLockLogs    RedisLockLog[]
+  showtimeSeats    ShowtimeSeat[]
+  staffShifts      StaffShift[]
   userBehaviorLogs UserBehaviorLog[]
+  userRoles        UserRole[]
+  userVoucherLogs  UserVoucherLog[]
 }
 
 model Role {
-  id   String @id @default(uuid()) @db.UniqueIdentifier
-  name String @unique @db.VarChar(50)
-
-  // Relations
+  id        String     @id @default(uuid()) @db.UniqueIdentifier
+  name      String     @unique @db.VarChar(50)
   userRoles UserRole[]
 }
 
 model UserRole {
   userId String @db.UniqueIdentifier
   roleId String @db.UniqueIdentifier
-
-  // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, roleId])
 }
 
 model CustomerProfile {
-  id             String  @id @default(uuid()) @db.UniqueIdentifier
-  userId         String  @unique @db.UniqueIdentifier
-  totalSpending  Decimal @default(0.00) @db.Decimal(18, 2)
-  currentPoints  Int     @default(0)
-  membershipRank String  @default("Classic") @db.VarChar(20)
-
-  // Relations
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pointLogs PointLog[]
+  id             String     @id @default(uuid()) @db.UniqueIdentifier
+  userId         String     @unique @db.UniqueIdentifier
+  totalSpending  Decimal    @default(0.00) @db.Decimal(18, 2)
+  currentPoints  Int        @default(0)
+  membershipRank String     @default("Classic") @db.VarChar(20)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pointLogs      PointLog[]
 }
 
-// ==========================================
-// MODULE 5: HÓA ĐƠN, VÉ VÀ ĐỐI SOÁT (5 Bảng)
-// ==========================================
-
 model Order {
-  id          String   @id @default(uuid()) @db.UniqueIdentifier
-  userId      String   @db.UniqueIdentifier
-  cinemaId    String   @db.UniqueIdentifier
-  promotionId String?  @db.UniqueIdentifier
-  totalPrice  Decimal  @db.Decimal(18, 2)
-  status      String   @default("Pending") @db.VarChar(20)
-  orderCode   String   @unique @db.VarChar(50)
-  createdAt   DateTime @default(now())
-
-  // Relations
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cinema    Cinema         @relation(fields: [cinemaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  promotion Promotion?     @relation(fields: [promotionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  payments  OrderPayment[]
-  tickets   Ticket[]
-  pointLogs PointLog[]
-
-  orderItems OrderItem[]
+  id          String         @id @default(uuid()) @db.UniqueIdentifier
+  userId      String?        @db.UniqueIdentifier
+  guestEmail  String?        @db.VarChar(100)
+  guestPhone  String?        @db.VarChar(20)
+  cinemaId    String         @db.UniqueIdentifier
+  promotionId String?        @db.UniqueIdentifier
+  totalPrice  Decimal        @db.Decimal(18, 2)
+  status      String         @default("PENDING") @db.VarChar(20)
+  orderCode   String         @unique @db.VarChar(50)
+  createdAt   DateTime       @default(now())
+  cinema      Cinema         @relation(fields: [cinemaId], references: [id], onUpdate: NoAction)
+  promotion   Promotion?     @relation(fields: [promotionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user        User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
+  payments    OrderPayment[]
+  pointLogs   PointLog[]
+  tickets     Ticket[]
 }
 
 model OrderPayment {
@@ -248,21 +205,17 @@ model OrderPayment {
   method  String  @db.VarChar(20)
   amount  Decimal @db.Decimal(18, 2)
   status  String  @default("Success") @db.VarChar(20)
-
-  // Relations
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
 model Ticket {
-  id             String  @id @default(uuid()) @db.UniqueIdentifier
-  orderId        String  @db.UniqueIdentifier
-  showtimeSeatId String  @db.UniqueIdentifier
-  finalPrice     Decimal @db.Decimal(18, 2)
-
-  // Relations
-  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  showtimeSeat ShowtimeSeat   @relation(fields: [showtimeSeatId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  qrCodes      TicketQRCode[]
+  id             String         @id @default(uuid()) @db.UniqueIdentifier
+  orderId        String         @db.UniqueIdentifier
+  showtimeSeatId String         @db.UniqueIdentifier
+  finalPrice     Decimal        @db.Decimal(18, 2)
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  showtimeSeat   ShowtimeSeat   @relation(fields: [showtimeSeatId], references: [id], onUpdate: NoAction)
+  qrCodes        TicketQRCode[]
 }
 
 model TicketQRCode {
@@ -272,95 +225,77 @@ model TicketQRCode {
   status          String    @default("Active") @db.VarChar(20)
   usedAt          DateTime?
   scannedByUserId String?   @db.UniqueIdentifier
-
-  // Relations
-  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticket          Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 }
 
 model PointLog {
-  id                String   @id @default(uuid()) @db.UniqueIdentifier
-  customerProfileId String   @db.UniqueIdentifier
-  orderId           String   @db.UniqueIdentifier
+  id                String          @id @default(uuid()) @db.UniqueIdentifier
+  customerProfileId String          @db.UniqueIdentifier
+  orderId           String          @db.UniqueIdentifier
   pointsChanged     Int
-  type              String   @db.VarChar(10)
-  createdAt         DateTime @default(now())
-
-  // Relations
-  customerProfile CustomerProfile @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
-  order           Order           @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  type              String          @db.VarChar(10)
+  createdAt         DateTime        @default(now())
+  customerProfile   CustomerProfile @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
+  order             Order           @relation(fields: [orderId], references: [id], onUpdate: NoAction)
 }
 
-// ==========================================
-// MODULE 6: DỊCH VỤ ĐI KÈM & KHO VẬN HÀNH (3 Bảng)
-// ==========================================
-
 model Concession {
-  id       String  @id @default(uuid()) @db.UniqueIdentifier
-  name     String  @db.NVarChar(150)
-  price    Decimal @db.Decimal(18, 2)
-  imageUrl String  @db.VarChar(500)
-  status   String  @default("Available") @db.VarChar(20)
-
-  // Relations
-  orderItems OrderItem[]
+  id         String           @id @default(uuid()) @db.UniqueIdentifier
+  name       String           @db.NVarChar(150)
+  price      Decimal          @db.Decimal(18, 2)
+  imageUrl   String           @db.VarChar(500)
+  status     String           @default("Available") @db.VarChar(20)
   stocks     InventoryStock[]
+  orderItems OrderItem[]
 }
 
 model OrderItem {
-  id              String  @id @default(uuid()) @db.UniqueIdentifier
-  orderId         String  @db.UniqueIdentifier
-  concessionId    String  @db.UniqueIdentifier
+  id              String     @id @default(uuid()) @db.UniqueIdentifier
+  orderId         String     @db.UniqueIdentifier
+  concessionId    String     @db.UniqueIdentifier
   quantity        Int
-  priceAtPurchase Decimal @db.Decimal(18, 2)
-
-  // Relations
-  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  concession Concession @relation(fields: [concessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  priceAtPurchase Decimal    @db.Decimal(18, 2)
+  concession      Concession @relation(fields: [concessionId], references: [id], onUpdate: NoAction)
+  order           Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
 model InventoryStock {
-  id            String @id @default(uuid()) @db.UniqueIdentifier
-  cinemaId      String @db.UniqueIdentifier
-  concessionId  String @db.UniqueIdentifier
-  stockQuantity Int    @default(0)
-
-  // Relations
-  cinema     Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
-  concession Concession @relation(fields: [concessionId], references: [id], onDelete: Cascade)
+  id            String     @id @default(uuid()) @db.UniqueIdentifier
+  cinemaId      String     @db.UniqueIdentifier
+  concessionId  String     @db.UniqueIdentifier
+  stockQuantity Int        @default(0)
+  cinema        Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  concession    Concession @relation(fields: [concessionId], references: [id], onDelete: Cascade)
 
   @@unique([cinemaId, concessionId])
 }
 
-// ==========================================
-// MODULE 7: KHUYẾN MÃI VÀ CHIẾN DỊCH (3 Bảng)
-// ==========================================
-
 model Promotion {
-  id          String   @id @default(uuid()) @db.UniqueIdentifier
-  name        String   @db.NVarChar(150)
-  description String   @db.NVarChar(500)
-  startDate   DateTime
-  endDate     DateTime
-
-  // Relations
-  orders   Order[]
-  vouchers Voucher[]
+  id             String    @id @default(uuid()) @db.UniqueIdentifier
+  name           String    @db.NVarChar(150)
+  description    String    @db.NVarChar(Max)
+  startDate      DateTime
+  endDate        DateTime
+  imageUrl       String?   @db.VarChar(500)
+  type           String    @unique @db.VarChar(50)
+  conditions     String?   @db.NVarChar(Max)
+  discountConfig String?   @db.NVarChar(Max)
+  orders         Order[]
+  vouchers       Voucher[]
 }
 
 model Voucher {
-  id             String  @id @default(uuid()) @db.UniqueIdentifier
-  promotionId    String  @db.UniqueIdentifier
-  code           String  @unique @db.VarChar(50)
-  discountType   String  @db.VarChar(20)
-  discountValue  Decimal @db.Decimal(18, 2)
-  minOrderValue  Decimal @db.Decimal(18, 2)
-  maxUses        Int
-  maxUsesPerUser Int
-  usedCount      Int     @default(0)
-
-  // Relations
-  promotion       Promotion        @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  id              String           @id @default(uuid()) @db.UniqueIdentifier
+  promotionId     String           @db.UniqueIdentifier
+  code            String           @unique @db.VarChar(50)
+  discountType    String           @db.VarChar(20)
+  discountValue   Decimal          @db.Decimal(18, 2)
+  minOrderValue   Decimal          @db.Decimal(18, 2)
+  maxUses         Int
+  maxUsesPerUser  Int
+  usedCount       Int              @default(0)
   userVoucherLogs UserVoucherLog[]
+  promotion       Promotion        @relation(fields: [promotionId], references: [id], onDelete: Cascade)
 }
 
 model UserVoucherLog {
@@ -368,15 +303,9 @@ model UserVoucherLog {
   userId    String   @db.UniqueIdentifier
   voucherId String   @db.UniqueIdentifier
   usedAt    DateTime @default(now())
-
-  // Relations
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  voucher   Voucher  @relation(fields: [voucherId], references: [id], onUpdate: NoAction)
 }
-
-// ==========================================
-// MODULE 8: PHÂN HỆ NHÂN SỰ VÀ CA LÀM VIỆC (2 Bảng)
-// ==========================================
 
 model StaffShift {
   id           String    @id @default(uuid()) @db.UniqueIdentifier
@@ -387,10 +316,8 @@ model StaffShift {
   openingFloat Decimal   @db.Decimal(18, 2)
   closingCash  Decimal?  @db.Decimal(18, 2)
   discrepancy  Decimal?  @db.Decimal(18, 2)
-
-  // Relations
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cinema Cinema @relation(fields: [cinemaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cinema       Cinema    @relation(fields: [cinemaId], references: [id], onUpdate: NoAction)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model IncidentLog {
@@ -401,36 +328,26 @@ model IncidentLog {
   description String   @db.NVarChar(Max)
   status      String   @default("Open") @db.VarChar(20)
   createdAt   DateTime @default(now())
-
-  // Relations
-  cinema Cinema @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  cinema      Cinema   @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
 }
 
-// ==========================================
-// MODULE 9: PHÂN HỆ AI VÀ GỢI Ý CÁ NHÂN HÓA (3 Bảng)
-// ==========================================
-
 model AiChatSession {
-  id           String   @id @default(uuid()) @db.UniqueIdentifier
-  userId       String?  @db.UniqueIdentifier
-  sessionToken String   @unique @db.VarChar(250)
-  createdAt    DateTime @default(now())
-
-  // Relations
-  user     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages AiChatMessage[]
+  id           String          @id @default(uuid()) @db.UniqueIdentifier
+  userId       String?         @db.UniqueIdentifier
+  sessionToken String          @unique @db.VarChar(250)
+  createdAt    DateTime        @default(now())
+  messages     AiChatMessage[]
+  user         User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AiChatMessage {
-  id              String   @id @default(uuid()) @db.UniqueIdentifier
-  sessionId       String   @db.UniqueIdentifier
-  role            String   @db.VarChar(20)
-  content         String   @db.NVarChar(Max)
-  hasCardAttached Boolean  @default(false)
-  createdAt       DateTime @default(now())
-
-  // Relations
-  session AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  id              String        @id @default(uuid()) @db.UniqueIdentifier
+  sessionId       String        @db.UniqueIdentifier
+  role            String        @db.VarChar(20)
+  content         String        @db.NVarChar(Max)
+  hasCardAttached Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  session         AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model UserBehaviorLog {
@@ -440,8 +357,6 @@ model UserBehaviorLog {
   actionType String   @db.VarChar(20)
   weight     Int
   createdAt  DateTime @default(now())
-
-  // Relations
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

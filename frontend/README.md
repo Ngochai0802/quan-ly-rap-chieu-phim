@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HAIBAO Cinema Frontend
 
-## Getting Started
+Frontend Next.js cho đồ án HAIBAO Cinema.
 
-First, run the development server:
+## Thành phần chính
+
+- Trang chủ với hero phim, phim đang chiếu/sắp chiếu, rạp và khuyến mãi.
+- Quick booking theo khu vực, rạp, phim, ngày và suất.
+- Trang danh sách phim, chi tiết phim, lịch chiếu theo rạp.
+- Trang chọn ghế, combo bắp nước, áp dụng khuyến mãi.
+- Checkout VietQR, polling trạng thái thanh toán và vé điện tử QR.
+- Auth UI: login, register, forgot/reset password, Google login success.
+- Profile, đổi mật khẩu, lịch sử đặt vé.
+- Chat widget AI.
+- i18n nền tảng cho tiếng Việt/tiếng Anh.
+
+## Cài đặt
+
+```bash
+npm install
+copy .env.local.example .env.local
+npm run dev
+```
+
+Mặc định frontend gọi backend qua `NEXT_PUBLIC_API_URL`.
+
+## Lệnh thường dùng
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ghi chú demo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Các link trong header/footer đều có route để tránh rơi vào 404 khi trình bày. Những trang như Membership, Giải trí và Suất chiếu đặc biệt đang là trang giới thiệu/mở rộng, không phải module nghiệp vụ hoàn chỉnh.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

@@ -1,0 +1,114 @@
+{
+  "nav": {
+    "selectCinema": "SELECT CINEMA",
+    "showtimes": "SHOWTIMES",
+    "promotions": "PROMOTIONS",
+    "entertainment": "ENTERTAINMENT",
+    "about": "ABOUT US",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "myProfile": "My Profile",
+    "adminPortal": "Admin Portal",
+    "searchPlaceholder": "Search movies, cinemas...",
+    "allRightsReserved": "All rights reserved."
+  },
+  "quickBooking": {
+    "title": "QUICK BOOKING",
+    "selectMovie": "1. Select Movie",
+    "selectCinema": "2. Select Cinema",
+    "selectDate": "3. Select Date",
+    "selectShowtime": "4. Select Showtime",
+    "bookNow": "BOOK NOW"
+  },
+  "movies": {
+    "nowShowing": "NOW SHOWING",
+    "comingSoon": "COMING SOON",
+    "duration": "mins",
+    "bookTicket": "BUY TICKET",
+    "viewDetails": "Details"
+  },
+  "movieDetail": {
+    "releaseDate": "Release Date",
+    "duration": "Duration",
+    "director": "Director",
+    "cast": "Cast",
+    "genre": "Genre",
+    "ageRating": "Age Rating",
+    "synopsis": "Synopsis",
+    "watchTrailer": "Watch Trailer",
+    "selectShowtime": "SELECT SHOWTIME",
+    "noShowtimes": "No showtimes available for this cinema"
+  },
+  "booking": {
+    "selectSeat": "SELECT SEATS",
+    "screen": "SCREEN",
+    "standard": "Standard Seat",
+    "vip": "VIP Seat",
+    "sweetbox": "Sweetbox Seat",
+    "selected": "Selected",
+    "sold": "Sold",
+    "holding": "On Hold",
+    "popcornCombo": "POPCORN & COMBOS",
+    "promoTitle": "PROMOTION CODE",
+    "applyPromo": "Apply",
+    "promoPlaceholder": "Enter promo code",
+    "seatCount": "Seats Selected",
+    "totalAmount": "Subtotal",
+    "checkout": "PROCEED TO CHECKOUT",
+    "timerTitle": "Seat Hold Timer"
+  },
+  "checkout": {
+    "title": "CHECKOUT ORDER",
+    "vietqrTitle": "VietQR Bank Payment",
+    "scanSub": "Scan with Banking App or MoMo Wallet",
+    "bankName": "Bank",
+    "accountName": "Account Name",
+    "accountNo": "Account Number",
+    "transferContent": "Transfer Note",
+    "copy": "Copy",
+    "copied": "Copied",
+    "orderSummary": "ORDER SUMMARY",
+    "cinema": "Cinema",
+    "room": "Room / Hall",
+    "showtime": "Showtime",
+    "seats": "Selected Seats",
+    "totalPayment": "Total Payment",
+    "waitingPayment": "⏳ Waiting for payment confirmation...",
+    "autoRedirectNote": "Digital ticket will be automatically issued upon payment confirmation."
+  },
+  "tickets": {
+    "successTitle": "BOOKING SUCCESSFUL!",
+    "successSub": "Your e-ticket has been generated and confirmed by the system.",
+    "paidStatus": "PAID",
+    "cinemaName": "Cinema",
+    "roomName": "Hall / Room",
+    "showtimeTime": "Showtime",
+    "seatPosition": "Seat Position",
+    "totalPaid": "Total Paid",
+    "scanAtGate": "Present this QR code to the usher at cinema entrance",
+    "backHome": "Back to Home",
+    "printTicket": "Print / Save Ticket"
+  },
+  "cinemas": {
+    "title": "CINEMA NETWORK",
+    "selectCity": "Select City",
+    "address": "Address",
+    "hotline": "Hotline",
+    "viewShowtimes": "View Showtimes"
+  },
+  "promotions": {
+    "title": "SPECIAL PROMOTIONS",
+    "validUntil": "Valid until",
+    "useNow": "USE NOW"
+  },
+  "profile": {
+    "title": "MY PROFILE",
+    "fullName": "Full Name",
+    "email": "Email",
+    "phone": "Phone Number",
+    "bookingHistory": "BOOKING HISTORY",
+    "orderCode": "Order Code",
+    "bookingDate": "Booking Date",
+    "status": "Status"
+  }
+}

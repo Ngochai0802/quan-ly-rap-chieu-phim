@@ -1,0 +1,114 @@
+{
+  "nav": {
+    "selectCinema": "CHỌN RẠP",
+    "showtimes": "LỊCH CHIẾU",
+    "promotions": "KHUYẾN MÃI",
+    "entertainment": "GIẢI TRÍ",
+    "about": "GIỚI THIỆU",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "myProfile": "Thông tin cá nhân",
+    "adminPortal": "Trang Admin",
+    "searchPlaceholder": "Tìm kiếm phim, rạp...",
+    "allRightsReserved": "Tất cả quyền được bảo lưu."
+  },
+  "quickBooking": {
+    "title": "ĐẶT VÉ NHANH",
+    "selectMovie": "1. Chọn Phim",
+    "selectCinema": "2. Chọn Rạp",
+    "selectDate": "3. Chọn Ngày",
+    "selectShowtime": "4. Chọn Suất",
+    "bookNow": "ĐẶT VÉ NGAY"
+  },
+  "movies": {
+    "nowShowing": "PHIM ĐANG CHIẾU",
+    "comingSoon": "PHIM SẮP CHIẾU",
+    "duration": "phút",
+    "bookTicket": "MUA VÉ",
+    "viewDetails": "Chi tiết"
+  },
+  "movieDetail": {
+    "releaseDate": "Khởi chiếu",
+    "duration": "Thời lượng",
+    "director": "Đạo diễn",
+    "cast": "Diễn viên",
+    "genre": "Thể loại",
+    "ageRating": "Độ tuổi",
+    "synopsis": "Nội dung phim",
+    "watchTrailer": "Xem Trailer",
+    "selectShowtime": "CHỌN SUẤT CHIẾU",
+    "noShowtimes": "Chưa có lịch chiếu cho rạp này"
+  },
+  "booking": {
+    "selectSeat": "CHỌN GHẾ",
+    "screen": "MÀN HÌNH",
+    "standard": "Ghế Thường",
+    "vip": "Ghế VIP",
+    "sweetbox": "Ghế Đôi (Sweetbox)",
+    "selected": "Đang chọn",
+    "sold": "Đã bán",
+    "holding": "Đang giữ",
+    "popcornCombo": "BẮP NƯỚC & COMBO",
+    "promoTitle": "MÃ GIẢM GIÁ / ƯU ĐÃI",
+    "applyPromo": "Áp dụng",
+    "promoPlaceholder": "Nhập mã giảm giá",
+    "seatCount": "Số lượng ghế",
+    "totalAmount": "Tạm tính",
+    "checkout": "THANH TOÁN",
+    "timerTitle": "Thời gian giữ ghế"
+  },
+  "checkout": {
+    "title": "THANH TOÁN ĐƠN HÀNG",
+    "vietqrTitle": "Thanh Toán VietQR Ngân Hàng",
+    "scanSub": "Quét mã bằng App Ngân Hàng hoặc Ví MoMo",
+    "bankName": "Ngân hàng",
+    "accountName": "Chủ tài khoản",
+    "accountNo": "Số tài khoản",
+    "transferContent": "Nội dung chuyển khoản",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "orderSummary": "TÓM TẮT ĐƠN HÀNG",
+    "cinema": "Rạp chiếu",
+    "room": "Phòng chiếu",
+    "showtime": "Suất chiếu",
+    "seats": "Ghế đã chọn",
+    "totalPayment": "Tổng thanh toán",
+    "waitingPayment": "⏳ Đang chờ hệ thống ghi nhận tiền về...",
+    "autoRedirectNote": "Sau khi nhận được tiền đúng nội dung, hệ thống sẽ tự động xuất vé điện tử."
+  },
+  "tickets": {
+    "successTitle": "ĐẶT VÉ THÀNH CÔNG!",
+    "successSub": "Vé điện tử của bạn đã được khởi tạo và gửi mã xác nhận qua hệ thống.",
+    "paidStatus": "ĐÃ THANH TOÁN",
+    "cinemaName": "Rạp chiếu",
+    "roomName": "Phòng chiếu",
+    "showtimeTime": "Suất chiếu",
+    "seatPosition": "Vị trí ghế",
+    "totalPaid": "Tổng tiền đã trả",
+    "scanAtGate": "Xuất trình mã QR này cho nhân viên soát vé tại cửa rạp",
+    "backHome": "Về Trang Chủ",
+    "printTicket": "Lưu Vé / In Vé"
+  },
+  "cinemas": {
+    "title": "HỆ THỐNG CỤM RẠP",
+    "selectCity": "Chọn thành phố",
+    "address": "Địa chỉ",
+    "hotline": "Hotline hỗ trợ",
+    "viewShowtimes": "Xem lịch chiếu"
+  },
+  "promotions": {
+    "title": "CHƯƠNG TRÌNH KHUYẾN MÃI",
+    "validUntil": "Hạn dùng",
+    "useNow": "DÙNG NGAY"
+  },
+  "profile": {
+    "title": "THÔNG TIN CÁ NHÂN",
+    "fullName": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "bookingHistory": "LỊCH SỬ ĐẶT VÉ",
+    "orderCode": "Mã đơn",
+    "bookingDate": "Ngày đặt",
+    "status": "Trạng thái"
+  }
+}

@@ -128,3 +128,13 @@
     @apply font-sans;
   }
 }
+
+/* HAIBAO CINEMA DESIGN SYSTEM */
+:root {
+  --color-primary: #1b1f3b;
+  --color-secondary: #ffc107;
+  --color-secondary-hover: #e0a800;
+  --color-text-main: #ffffff;
+  --color-bg-dark: #0f1325;
+  --color-card-bg: #252a4a;
+}

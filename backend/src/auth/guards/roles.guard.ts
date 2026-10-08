@@ -57,8 +57,8 @@ export class RolesGuard implements CanActivate {
 
     // 5. Phân vùng tài nguyên (Multitenancy Check)
     if (!isSuperAdmin) {
-      // Bóc cinemaId từ đường dẫn (Params) hoặc từ Dữ liệu gửi lên (Body)
-      const requestedCinemaId = request.params.cinemaId || request.body.cinemaId;
+      // Bóc cinemaId từ đường dẫn (Params) hoặc từ Dữ liệu gửi lên (Body/Query)
+      const requestedCinemaId = request.params?.cinemaId || request.body?.cinemaId || request.query?.cinemaId;
 
       if (requestedCinemaId) {
         const userCinemaId = profile.cinemaId;

@@ -23,6 +23,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     this.redisClient.quit();
   }
 
+  // Lấy Redis instance để chạy pipeline hoặc Lua script
+  getClient(): Redis {
+    return this.redisClient;
+  }
+
   // Lưu refresh token, ttl là thời gian sống (giây)
   async setRefreshToken(userId: string, token: string, ttlSeconds: number) {
     await this.redisClient.set(`refresh_token:${userId}`, token, 'EX', ttlSeconds);
